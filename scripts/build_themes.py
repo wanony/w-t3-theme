@@ -44,7 +44,7 @@ MASCOTS = [
     ("qwen",     6, "#818cf8", ["qwen", "qwq"]),
     ("kimi",     7, "#e2e8f0", ["kimi", "moonshot"]),
     ("glm",      8, "#60a5fa", ["glm", "zhipu", "z.ai"]),
-    ("minimax",  9, "#67e8f9", ["minimax", "llama", "doubao", "kiro", "muse", "pi", "fx"]),
+    ("minimax",  9, "#67e8f9", ["minimax"]),
 ]
 
 SEASONS: Dict[str, dict] = {
@@ -54,7 +54,11 @@ SEASONS: Dict[str, dict] = {
         "appearance": "dark",
         "canvas": "#0f121a",
         "accent": "#8cb4ff",
-        "frost_corners": True,
+        "frost_corners": False,
+        "side_art": False,
+        "falling_snow": True,
+        "drift_snow": False,
+        "action_fx": False,
         "dark": {
             "canvas": "#0f121a",
             "chrome": "#111520",
@@ -163,6 +167,8 @@ SEASONS: Dict[str, dict] = {
     },
     "chibi-sakura-spring": {
         "season_dir": "sakura-spring",
+        "drift_snow": False,
+        "action_fx": False,
         "name": "Chibi Sakura Spring",
         "appearance": "dark",
         "canvas": "#15101a",
@@ -550,18 +556,26 @@ def make_particles_bg(kind: str, a: str, b: str, c: str) -> tuple[str, str]:
           <ellipse cx='328' cy='364' rx='5.2' ry='2.9' transform='rotate(18 328 364)' fill='{c}' opacity='.56'/>
         </svg>"""
     elif kind == "leaves":
-        far = f"""<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'>
-          <path d='M48 44 l4 6 l6 -2 l-3 6 l5 5 l-7 1 l-2 6 l-4 -5 l-6 1 l2 -6 l-5 -4 l6 -2 z' fill='{a}' opacity='.58'/>
-          <path d='M210 74 l4 5 l5 -2 l-2 6 l4 4 l-6 1 l-2 5 l-4 -4 l-5 1 l2 -5 l-4 -4 l5 -2 z' fill='{b}' opacity='.54'/>
-          <path d='M124 226 l3 5 l5 -1 l-2 5 l4 4 l-6 1 l-1 5 l-4 -4 l-5 1 l2 -5 l-4 -3 l5 -2 z' fill='{c}' opacity='.52'/>
-          <path d='M296 260 l4 6 l6 -2 l-3 6 l4 5 l-7 1 l-1 5 l-4 -5 l-6 1 l2 -5 l-5 -4 l6 -2 z' fill='{a}' opacity='.50'/>
-        </svg>"""
-        near = f"""<svg xmlns='http://www.w3.org/2000/svg' width='460' height='460' viewBox='0 0 460 460'>
-          <path d='M86 92 l5 8 l8 -2 l-4 8 l6 6 l-9 2 l-2 7 l-5 -7 l-8 2 l3 -7 l-6 -5 l8 -3 z' fill='{b}' opacity='.66'/>
-          <path d='M322 146 l5 7 l7 -2 l-3 7 l5 6 l-8 1 l-2 7 l-5 -6 l-7 1 l2 -6 l-5 -5 l7 -2 z' fill='{a}' opacity='.62'/>
-          <path d='M196 346 l5 8 l7 -2 l-3 8 l5 5 l-8 2 l-2 7 l-5 -7 l-7 2 l2 -7 l-5 -5 l7 -2 z' fill='{c}' opacity='.60'/>
-          <path d='M392 332 l4 7 l7 -2 l-3 7 l5 5 l-8 1 l-1 6 l-5 -5 l-6 1 l2 -6 l-5 -4 l6 -2 z' fill='{b}' opacity='.58'/>
-        </svg>"""
+        def autumn_layer(size, points):
+            groups = "".join(
+                f"<g transform='translate({x} {y}) rotate({angle})' opacity='{opacity}'>"
+                f"<path d='M0 10 C-10 5 -10 -4 -6 -10 C4 -10 9 -5 7 1 Q5 7 0 10Z' fill='{col}'/>"
+                f"<path d='M0 14 Q0 5 -4 -6' fill='none' stroke='{vein}' stroke-width='1.25'/></g>"
+                for x,y,angle,col,opacity in points
+            )
+            return f"<svg xmlns='http://www.w3.org/2000/svg' width='{size}' height='{size}'>" + groups + "</svg>"
+        vein = "#6b432c"
+        far = autumn_layer(360, [(48,44,-30,a,.45),(210,74,38,b,.40),(124,226,65,a,.36),(296,260,-82,c,.35)])
+        near = autumn_layer(460, [(86,92,55,b,.58),(322,146,-35,a,.55),(196,346,-67,c,.46),(392,332,93,b,.50)])
+    elif kind == "fireflies":
+        def lights(size, points):
+            return f"<svg xmlns='http://www.w3.org/2000/svg' width='{size}' height='{size}'>" + "".join(
+                f"<circle cx='{x}' cy='{y}' r='{r*3}' fill='{c}' opacity='.12'/>"
+                f"<circle cx='{x}' cy='{y}' r='{r}' fill='{color}' opacity='.78'/>"
+                for x,y,r,color in points
+            ) + "</svg>"
+        far = lights(320, [(53,166,2,a),(172,53,1.8,b),(280,242,2.2,a),(122,280,1.4,b)])
+        near = lights(420, [(95,92,3,a),(287,175,2.5,b),(372,363,2.8,a),(200,326,3,b)])
     else:  # stars
         far = f"""<svg xmlns='http://www.w3.org/2000/svg' width='360' height='360' viewBox='0 0 360 360'>
           <path d='M52 46 l1.4 4.2 l4.2 1.4 l-4.2 1.4 l-1.4 4.2 l-1.4 -4.2 l-4.2 -1.4 l4.2 -1.4 z' fill='{a}' opacity='.62'/>
@@ -619,6 +633,27 @@ def build_model_selectors_css() -> str:
     return "\n".join(blocks)
 
 
+
+def step_mascot_atlas(css: str) -> str:
+    """Step atlas frames without stepping the character's screen movement."""
+    patrol = re.compile(r"(@keyframes t3-mascot-patrol \{\n)(.*?)(\n\})", re.S)
+    frames = re.compile(r"(^\s*[\d.]+%\s*\{)[^\n]*?background-position-x:\s*(-?\d+)px;", re.M)
+    match = patrol.search(css)
+    assert match
+    entries = frames.findall(match[2])
+    assert entries and all(int(x) % 96 == 0 for _, x in entries)
+    pose_keys = "@keyframes t3-mascot-frame-patrol {\n" + "".join(
+        f"{key.strip()} background-position-x: {x}px; }}\n" for key, x in entries
+    ) + "}"
+    movement = re.sub(r" background-position-x:\s*-?\d+px;", "", match[2])
+    css = css[:match.start()] + match[1] + movement + match[3] + "\n\n" + pose_keys + css[match.end():]
+    return css.replace(
+        "t3-mascot-patrol 20s linear infinite;",
+        "t3-mascot-patrol 20s linear infinite, t3-mascot-frame-patrol 20s step-end infinite;",
+        1,
+    )
+
+
 def build_theme_css(theme_id: str, cfg: dict) -> str:
     d_pal = cfg["dark"]
     l_pal = cfg["light"]
@@ -655,6 +690,76 @@ html.dark [data-chat-composer-surface="true"] {{
         else ""
     )
 
+    side_art_css = (
+        """/* Seasonal watercolor side borders (left + right, non-interactive) */
+[data-workspace-area="conversation"]::before,
+[data-workspace-area="conversation"]::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  /* Keep the original 847 x 1512 crop proportions, not the packed tile ratio. */
+  width: min(14%, 168px, 30vh);
+  aspect-ratio: 847 / 1512;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+  background-image: var(--theme-background-image);
+  background-repeat: no-repeat;
+  background-size: 600% 250%;
+  opacity: 0.80;
+  transition: opacity 280ms ease;
+}
+
+[data-workspace-area="conversation"]::before {
+  left: 0;
+  background-position: var(--border-left-x) 100%;
+}
+
+[data-workspace-area="conversation"]::after {
+  right: 0;
+  background-position: var(--border-right-x) 100%;
+}
+
+/* Responsive border attenuation on narrower viewports */
+@media (max-width: 1120px) {
+  [data-workspace-area="conversation"]::before,
+  [data-workspace-area="conversation"]::after {
+    width: min(13%, 120px, 28vh);
+    opacity: 0.64;
+  }
+}
+
+@media (max-width: 760px) {
+  [data-workspace-area="conversation"]::before,
+  [data-workspace-area="conversation"]::after {
+    width: min(11%, 64px, 24vh);
+    opacity: 0.32;
+  }
+}
+
+"""
+        if cfg.get("side_art", True)
+        else ""
+    )
+
+    particle_animation = (
+        ('t3-particles-drift ' + ('14s' if cfg['particle_kind'] == 'stars' else '20s') + ' linear infinite')
+        if cfg.get('drift_snow', True) else 'none'
+    )
+    if cfg.get("falling_snow", False):
+        particle_animation = "t3-snowfall-vertical 38s linear infinite"
+        drift_keyframe = """@keyframes t3-snowfall-vertical {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 320px, 0 420px; }
+}"""
+    if cfg.get("gentle_fall") in ("petals", "leaves"):
+        tile_a, tile_b = (340, 440) if cfg["gentle_fall"] == "petals" else (360, 460)
+        particle_animation = "t3-season-fall 48s linear infinite"
+        drift_keyframe = (
+            "@keyframes t3-season-fall { from { background-position: 0 0, 0 0; } "
+            f"to {{ background-position: 0 {tile_a}px, 0 {tile_b}px; }} }}"
+        )
+    tiles = {"petals": (340, 440), "leaves": (360, 460), "stars": (360, 440)}.get(cfg["particle_kind"], (320, 420))
     model_rules = build_model_selectors_css()
 
     css = f"""/* {cfg['name']} — Multi-Model Animated Chibi Theme for T3 Code */
@@ -688,42 +793,15 @@ html.dark {{
   background-color: var(--app-theme-canvas) !important;
   background-image: {far_l}, {near_l} !important;
   background-repeat: repeat, repeat !important;
-  background-size: 320px 320px, 420px 420px !important;
-  animation: t3-particles-drift { '20s' if cfg['particle_kind'] != 'stars' else '14s' } linear infinite !important;
+  background-size: {tiles[0]}px {tiles[0]}px, {tiles[1]}px {tiles[1]}px !important;
+  animation: {particle_animation} !important;
 }}
 
 html.dark [data-workspace-area="conversation"] {{
   background-image: {far_d}, {near_d} !important;
 }}
 
-/* Seasonal watercolor side borders (left + right, non-interactive) */
-[data-workspace-area="conversation"]::before,
-[data-workspace-area="conversation"]::after {{
-  content: "";
-  position: absolute;
-  top: 0;
-  /* Keep the original 847 x 1512 crop proportions, not the packed tile ratio. */
-  width: min(14%, 168px, 30vh);
-  aspect-ratio: 847 / 1512;
-  mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%);
-  pointer-events: none;
-  z-index: 1;
-  background-image: var(--theme-background-image);
-  background-repeat: no-repeat;
-  background-size: 600% 250%;
-  opacity: 0.80;
-  transition: opacity 280ms ease;
-}}
-
-[data-workspace-area="conversation"]::before {{
-  left: 0;
-  background-position: var(--border-left-x) 100%;
-}}
-
-[data-workspace-area="conversation"]::after {{
-  right: 0;
-  background-position: var(--border-right-x) 100%;
-}}
+{side_art_css}
 
 /* Keep chat text, header, and composer cleanly above watercolor edges */
 [data-chat-header],
@@ -734,23 +812,6 @@ html.dark [data-workspace-area="conversation"] {{
 
 [data-chat-composer-overlay="true"] {{
   z-index: 20 !important;
-}}
-
-/* Responsive border attenuation on narrower viewports */
-@media (max-width: 1120px) {{
-  [data-workspace-area="conversation"]::before,
-  [data-workspace-area="conversation"]::after {{
-    width: min(13%, 120px, 28vh);
-    opacity: 0.64;
-  }}
-}}
-
-@media (max-width: 760px) {{
-  [data-workspace-area="conversation"]::before,
-  [data-workspace-area="conversation"]::after {{
-    width: min(11%, 64px, 24vh);
-    opacity: 0.32;
-  }}
 }}
 
 /* Composer card polish (do NOT clobber composer-shell::before or composer-host::after!) */
@@ -803,7 +864,7 @@ html.dark [data-workspace-area="conversation"] {{
   background-size: 1920px 1750px;
   background-position: -1280px -1050px;
   opacity: 0;
-  animation: t3-fx-idle-sync 20s linear infinite;
+  animation: { 't3-fx-idle-sync 20s linear infinite' if cfg.get('action_fx', True) else 'none' };
 }}
 
 /* Model-reactive sprite selection via T3 Code's ProviderModelPicker aria-label */
@@ -849,7 +910,7 @@ html.dark [data-workspace-area="conversation"] {{
   background-position: var(--pet-x) -960px;
   filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--mascot-glow) 42%, transparent));
   will-change: left, transform, background-position;
-  animation: t3-pet-patrol 20s linear infinite, t3-pet-bob 2.2s ease-in-out infinite;
+  animation: t3-pet-patrol 20s linear infinite, t3-pet-frames 16s step-end infinite, t3-pet-soft-swap 4s ease-in-out infinite, t3-pet-bob 3.2s ease-in-out infinite;
   transition: opacity 220ms ease;
 }}
 
@@ -866,7 +927,7 @@ html.dark [data-workspace-area="conversation"] {{
 [data-chat-composer-form="true"]:has(.composer-tiptap):not(:has(.is-editor-empty))::after {{
   left: calc(58% - 92px);
   top: -96px;
-  animation: t3-pet-frames 0.9s step-end infinite, t3-pet-bob 1.5s ease-in-out infinite;
+  animation: t3-pet-frames 16s step-end infinite, t3-pet-soft-swap 4s ease-in-out infinite, t3-pet-bob 3.2s ease-in-out infinite;
 }}
 
 /* Live WORKING / STREAMING state: Stop button visible -> turbo coding + hearts & sparkles! */
@@ -879,7 +940,7 @@ html.dark [data-workspace-area="conversation"] {{
 [data-chat-composer-form="true"]:has(button[aria-label*="Stop" i])::after {{
   left: calc(58% - 92px);
   top: -102px;
-  animation: t3-pet-frames 0.45s step-end infinite, t3-pet-orbit 1.4s ease-in-out infinite;
+  animation: t3-pet-frames 16s step-end infinite, t3-pet-soft-swap 4s ease-in-out infinite, t3-pet-bob 3.2s ease-in-out infinite;
 }}
 
 [data-chat-composer-stack="true"]:has(button[aria-label*="Stop" i])::after {{
@@ -887,7 +948,8 @@ html.dark [data-workspace-area="conversation"] {{
   top: -120px;
   opacity: 0.96;
   background-position-y: -1146px;
-  animation: t3-fx-work 0.95s step-end infinite;
+  animation: { 't3-fx-work 0.95s step-end infinite' if cfg.get('action_fx', True) else 'none' };
+  display: { 'block' if cfg.get('action_fx', True) else 'none' };
 }}
 
 /* Polite drawer courtesy: soften mascot when slash/mention popup is open */
@@ -912,7 +974,7 @@ html.dark [data-workspace-area="conversation"] {{
 /* Keyframes */
 {drift_keyframe}
 
-/* 20s autonomous idle patrol choreography (matching the X video beat-for-beat)
+/* 20s autonomous idle patrol choreography (demo loop)
    0–14%  : Idle & wink at right (74%)
    14–26% : Run left (74% -> 24%)
    26–36% : Joyful jump with sparkle burst at left (24%)
@@ -986,21 +1048,21 @@ html.dark [data-workspace-area="conversation"] {{
   100%    {{ left: calc(74% - 48px); transform: translateY(0); background-position-x: 0px; }}
 }}
 
-/* Companion pet tracks mascot position & cycles its 4 frames */
+/* Companion pet follows the mascot without sliding through atlas frames */
 @keyframes t3-pet-patrol {{
-  0%      {{ left: calc(74% + 52px); background-position-x: var(--pet-x); }}
-  7%      {{ left: calc(74% + 52px); background-position-x: calc(var(--pet-x) - 48px); }}
-  14%     {{ left: calc(74% + 56px); background-position-x: calc(var(--pet-x) - 96px); }}
-  25%     {{ left: calc(28% + 56px); background-position-x: calc(var(--pet-x) - 144px); }}
-  31%     {{ left: calc(24% + 58px); background-position-x: calc(var(--pet-x) - 144px); }}
-  36%     {{ left: calc(24% - 56px); background-position-x: calc(var(--pet-x) - 96px); }}
-  48%     {{ left: calc(58% - 92px); background-position-x: var(--pet-x); }}
-  56%     {{ left: calc(58% - 92px); background-position-x: calc(var(--pet-x) - 48px); }}
-  64%     {{ left: calc(58% - 92px); background-position-x: calc(var(--pet-x) - 96px); }}
-  72%     {{ left: calc(58% - 92px); background-position-x: calc(var(--pet-x) - 144px); }}
-  80%     {{ left: calc(58% - 56px); background-position-x: calc(var(--pet-x) - 48px); }}
-  90%     {{ left: calc(74% + 52px); background-position-x: var(--pet-x); }}
-  100%    {{ left: calc(74% + 52px); background-position-x: var(--pet-x); }}
+  0%      {{ left: calc(74% + 52px); }}
+  7%      {{ left: calc(74% + 52px); }}
+  14%     {{ left: calc(74% + 56px); }}
+  25%     {{ left: calc(28% + 56px); }}
+  31%     {{ left: calc(24% + 58px); }}
+  36%     {{ left: calc(24% - 56px); }}
+  48%     {{ left: calc(58% - 92px); }}
+  56%     {{ left: calc(58% - 92px); }}
+  64%     {{ left: calc(58% - 92px); }}
+  72%     {{ left: calc(58% - 92px); }}
+  80%     {{ left: calc(58% - 56px); }}
+  90%     {{ left: calc(74% + 52px); }}
+  100%    {{ left: calc(74% + 52px); }}
 }}
 
 /* Synced jump burst FX during 26%..36% of idle patrol */
@@ -1035,14 +1097,13 @@ html.dark [data-workspace-area="conversation"] {{
 
 @keyframes t3-pet-bob {{
   0%, 100% {{ transform: translateY(0px); }}
-  50%      {{ transform: translateY(-7px); }}
+  50%      {{ transform: translateY(-4px); }}
 }}
 
-@keyframes t3-pet-orbit {{
-  0%, 100% {{ transform: translate(0px, 0px) rotate(-4deg); }}
-  25%      {{ transform: translate(8px, -10px) rotate(4deg); }}
-  50%      {{ transform: translate(0px, -16px) rotate(-3deg); }}
-  75%      {{ transform: translate(-8px, -6px) rotate(5deg); }}
+/* A brief dim at the exact frame boundary disguises the discrete swap. */
+@keyframes t3-pet-soft-swap {{
+  0%, 100% {{ opacity: 0.60; }}
+  5%, 95%  {{ opacity: 1; }}
 }}
 
 @keyframes t3-fx-work {{
@@ -1073,6 +1134,8 @@ html.dark [data-workspace-area="conversation"] {{
   }}
 }}
 """
+    if cfg.get("step_mascot_frames", True):
+        css = step_mascot_atlas(css)
     return css
 
 

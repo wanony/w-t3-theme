@@ -4,7 +4,6 @@ import math
 import random
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageOps
-from process_borders import draw_snow_ledge, generate_fx_strips
 
 OUT = Path(__file__).resolve().parents[1] / "themes"
 COLORS = ('#dca1fd','#eaa26a','#81c9bd','#e58dc0','#83bfff','#e9926f','#a896f1','#ded4ce','#81c7c7','#e2a8e7')
@@ -54,42 +53,78 @@ def companion(color, frame):
     d.arc((43,cy+3,53,cy+11),0,180,fill=INK,width=2)
     return im
 
-def border(light, right):
-    w,h=640,1400
-    im=Image.new("RGBA",(w,h)); d=ImageDraw.Draw(im)
-    rng=random.Random(921 if right else 711)
-    colors=("#345c61","#497772","#70958c") if not light else ("#5f9088","#84b0a1","#a4c7b9")
-    for x,y,s in [(-66,60,205),(16,370,180),(-85,699,201),(-55,1045,163)]:
-        for dy in (0,90,175):
-            for _ in range(35):
-                u=rng.uniform(-.45,1.3); v=rng.uniform(-.2,.9)
-                tx=x+u*s; ty=y+dy+v*s
-                d.line([(x-30,y+dy-22),(tx,ty)],fill=rng.choice(colors),width=rng.randrange(6,15))
-                d.line([(tx,ty),(tx+23,ty-10)],fill=colors[2],width=5)
-    for x,y,r,col in ((230,200,39,"#d4b28b"),(136,590,26,"#b9798a"),(184,891,32,"#bba5d6")):
-        d.line((x,y-110,x,y-r),fill="#9b866f",width=4)
-        d.rounded_rectangle((x-9,y-r-10,x+9,y-r+8),radius=3,fill="#c9af87")
-        d.ellipse((x-r,y-r,x+r,y+r),fill=col,outline="#8d7783",width=4)
-        d.arc((x-r+8,y-r+8,x+r-8,y+r-8),190,285,fill="#fff2d6",width=6)
-    for _ in range(68):
-        x=rng.randint(8,380); y=rng.randint(10,h-20); r=rng.randint(2,8)
-        d.ellipse((x-r,y-r,x+r,y+r),fill=(235,229,206,rng.randint(100,230)))
-    return ImageOps.mirror(im) if right else im
+SEASONS = {
+    "winter": ("chibi-winter-xmas", "W · Winter", "snow"),
+    "spring": ("chibi-sakura-spring", "W · Spring", "petals"),
+    "summer": ("chibi-starlight-clean", "W · Summer", "fireflies"),
+    "autumn": ("chibi-autumn-maple", "W · Autumn", "leaves"),
+}
+
+
+def summer_ledge(mode):
+    """Original grass and firefly detail for the composer edge."""
+    im = Image.new("RGBA", (1920,70))
+    d = ImageDraw.Draw(im)
+    rng = random.Random(901)
+    green = "#83a98a" if mode == "dark" else "#8bb79a"
+    gold = "#f4d893" if mode == "dark" else "#b18332"
+    for x in range(0,1920,4):
+        y = 52 + int(3*math.sin(x/31)) + rng.randint(-1,1)
+        d.line((x,y,x+4,y),fill=green,width=4)
+        if rng.random()<.30:
+            d.line((x,y,x+rng.randint(-6,6),y-rng.randint(3,10)),fill=green,width=2)
+        if rng.random()<.04:
+            d.ellipse((x-2,y-14,x+2,y-10),fill=gold)
+    return im
+
+
+def autumn_ledge(mode):
+    """Amber edge with miniature pointed leaves, not star silhouettes."""
+    im = Image.new("RGBA", (1920,70))
+    d = ImageDraw.Draw(im)
+    rng = random.Random(675)
+    colors = ("#d99849","#ca724d","#d4ab65")
+    for x in range(0,1920,4):
+        y = 52 + int(2*math.sin(x/22))
+        d.line((x,y,x+4,y),fill=("#af7349" if mode=="dark" else "#bd7e46"),width=3)
+        if rng.random()<.14:
+            d.polygon([(x-6,y-2),(x-2,y-9),(x+6,y-11),(x+4,y-4),(x,y-1)],fill=rng.choice(colors))
+            d.line((x-6,y,x+3,y-9),fill="#8d522f",width=1)
+    return im
+
 
 def main():
-    atlas = Image.new("RGBA",(3840,3500))
+    import json
+    from build_themes import SEASONS as BASE, build_theme_css, strip_palette_extras, validate_theme
+    from process_borders import make_ledge
+    OUT.mkdir(exist_ok=True)
+    sprites = Image.new("RGBA",(3840,3500))
     for row,color in enumerate(COLORS):
         for frame in range(20):
-            atlas.paste(fox(color,frame),(frame*192,row*192))
+            sprites.paste(fox(color,frame),(frame*192,row*192))
         for frame in range(4):
-            atlas.paste(companion(color,frame),((row*4+frame)*96,1920))
-    for idx in range(4):
-        atlas.paste(border(idx>=2,idx%2),(idx*640,2100))
-    for i,mode in enumerate(("dark","light")):
-        atlas.paste(draw_snow_ledge(mode),(i*1920,2030))
-    for i,strip in enumerate(generate_fx_strips("winter-xmas")):
-        atlas.paste(strip,(2560,2100+192*i))
-    atlas.save(OUT/"w-winter-demo.webp",lossless=True,method=4)
+            sprites.paste(companion(color,frame),((row*4+frame)*96,1920))
+    for season,(original_id,name,kind) in SEASONS.items():
+        tid = "w-winter-demo" if season == "winter" else "w-" + season
+        cfg = dict(BASE[original_id],name=name,particle_kind=kind,side_art=False,action_fx=False,
+                   frost_corners=False,drift_snow=False,falling_snow=(season=="winter"),
+                   gentle_fall=kind)
+        if season=="summer":
+            cfg["dark"] = dict(cfg["dark"], particle_a="#f6db95", particle_b="#b6d5aa", particle_c="#ecd286")
+            cfg["light"] = dict(cfg["light"], particle_a="#8d7131", particle_b="#518263", particle_c="#92773f")
+        atlas=sprites.copy()
+        for i,mode in enumerate(("dark","light")):
+            ledge = summer_ledge(mode) if season=="summer" else autumn_ledge(mode) if season=="autumn" else make_ledge(cfg["season_dir"], mode)
+            atlas.paste(ledge,(i*1920,2030))
+        webp=OUT/f"{tid}.webp"
+        out=OUT/f"{tid}.json"
+        atlas.save(webp,lossless=True,method=4)
+        theme={"version":1,"name":name,"appearance":cfg["appearance"],"canvas":cfg["canvas"],"accent":cfg["accent"],
+               "colors":strip_palette_extras(cfg["dark"]),
+               "variants":{mode:strip_palette_extras(cfg[mode]) for mode in ("dark","light")},
+               "css":build_theme_css(tid,cfg)}
+        out.write_text(json.dumps(theme,indent=2)+"\n",encoding="utf-8")
+        validate_theme(tid,theme,out,webp)
 
 if __name__ == "__main__":
     main()

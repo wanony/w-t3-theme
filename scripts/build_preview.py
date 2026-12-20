@@ -294,7 +294,7 @@ def build_interactive_simulator(themes: dict) -> Path:
     model_opts = "\n".join(
         f'<option value="{lbl}">{lbl}</option>' for _, lbl in MODELS
     )
-    first_tid = next(iter(themes.keys()))
+    first_tid = "w-winter-demo" if "w-winter-demo" in themes else next(iter(themes))
     html = f"""<!doctype html>
 <html lang="en" class="dark">
 <head>
@@ -517,8 +517,8 @@ html, body {{ height: auto; background: transparent !important; }}
       </div>
       <div class="messages-timeline-scroll">
         <div class="msg-col">
-          <div data-message-role="user"><div data-user-message-bubble>Can we give the demo a winter palette?</div></div>
-          <div data-message-role="assistant">Here’s a winter draft: pine in the corners, cool colours, and a tiny fox keeping watch over the composer.</div>
+          <div data-message-role="user"><div data-user-message-bubble>Can we try a seasonal palette?</div></div>
+          <div data-message-role="assistant">Here’s a seasonal draft, with a tiny fox and its companion keeping watch over the composer.</div>
         </div>
       </div>
       <div data-chat-composer-overlay="true">
@@ -561,7 +561,7 @@ def main() -> None:
         raise RuntimeError("No built themes found in themes/")
     build_interactive_simulator(themes)
     # Build static QA snapshots for html_preview
-    first = "chibi-winter-xmas" if "chibi-winter-xmas" in themes else next(iter(themes))
+    first = "w-winter-demo" if "w-winter-demo" in themes else next(iter(themes))
     snaps = [
         ("xmas-dark-gemini-idle", first, "Gemini 4 Neon High", True, "idle"),
         ("xmas-dark-gemini-jump", first, "Gemini 4 Neon High", True, "jump"),
