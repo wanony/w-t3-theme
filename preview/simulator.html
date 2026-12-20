@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T3 Code Chibi Theme Simulator</title>
+<style id="base-shell">
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+body {
+  background: var(--app-theme-canvas, #0f121a);
+  color: var(--app-theme-text, #eef3ff);
+  display: flex;
+  flex-direction: column;
+}
+.sim-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  background: var(--app-theme-toolbar, #121622);
+  border-bottom: 1px solid var(--app-theme-toolbar-border, #2a334b);
+  color: var(--app-theme-toolbar-foreground, #edf2ff);
+  font-size: 12px;
+  z-index: 40;
+}
+.sim-toolbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sim-toolbar select, .sim-toolbar button {
+  background: var(--app-theme-toolbar-control, #1a2133);
+  color: var(--app-theme-toolbar-control-foreground, #e5ecff);
+  border: 1px solid var(--app-theme-toolbar-border, #2a334b);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.sim-toolbar button.active {
+  background: var(--app-theme-accent, #8cb4ff);
+  color: var(--app-theme-accent-foreground, #0d1322);
+  border-color: transparent;
+  font-weight: 600;
+}
+.sim-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+[data-workspace-area="conversation"] {
+  flex: 1;
+  min-height: 540px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+[data-chat-header] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--app-theme-border, rgba(255,255,255,0.08));
+  font-size: 13px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--app-theme-toolbar, #121622) 72%, transparent);
+  backdrop-filter: blur(8px);
+}
+.messages-timeline-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 24px 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+.msg-col {
+  width: 100%;
+  max-width: 660px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+[data-message-role="user"] {
+  align-self: flex-end;
+  max-width: 78%;
+}
+[data-user-message-bubble] {
+  background: var(--app-theme-message-surface, #182034);
+  color: var(--app-theme-message-foreground, #edf2ff);
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  border: 1px solid var(--app-theme-border, rgba(255,255,255,0.08));
+}
+[data-message-role="assistant"] {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--app-theme-text, #eef3ff);
+  padding: 2px 4px;
+}
+[data-chat-composer-overlay="true"] {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  padding: 0 24px 24px;
+  pointer-events: none;
+}
+.chat-composer-lane {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+[data-chat-composer-stack="true"] {
+  width: 100%;
+  max-width: 680px;
+  pointer-events: auto;
+  position: relative;
+}
+[data-chat-composer-form="true"] {
+  width: 100%;
+  position: relative;
+}
+[data-slot="composer-host"] {
+  border-radius: 16px;
+  border: 1px solid var(--app-theme-border, rgba(255,255,255,0.16));
+  position: relative;
+}
+[data-chat-composer-surface="true"] {
+  padding: 14px 16px 12px;
+  border-radius: 16px;
+}
+.composer-tiptap {
+  min-height: 30px;
+  font-size: 15px;
+  line-height: 1.45;
+  margin-bottom: 12px;
+  color: var(--app-theme-text, #eef3ff);
+}
+.composer-tiptap p { margin: 0; }
+.composer-tiptap p.is-editor-empty {
+  color: var(--app-theme-placeholder, #7686aa);
+}
+.composer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.footer-left, .footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+[data-chat-provider-model-picker="true"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--app-theme-toolbar-control, #1a2133);
+  color: var(--app-theme-toolbar-control-foreground, #e5ecff);
+  border: 1px solid var(--app-theme-border, rgba(255,255,255,0.14));
+  font-size: 13px;
+  font-weight: 500;
+}
+.sim-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mascot-glow, #8cb4ff);
+}
+.sim-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--app-theme-border, rgba(255,255,255,0.12));
+  background: var(--app-theme-toolbar-control, #1a2133);
+  color: var(--app-theme-text-muted, #98a7c7);
+  font-size: 14px;
+}
+button[type="submit"], button.stop-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+button[type="submit"] {
+  background: var(--app-theme-message-action, #8cb4ff);
+  color: var(--app-theme-message-action-foreground, #0e1526);
+}
+button[type="submit"]:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button.stop-btn {
+  background: #e14d58;
+  color: #ffffff;
+}
+.mock-drawer {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 16px;
+  width: 240px;
+  background: var(--app-theme-surface-overlay, #20273b);
+  border: 1px solid var(--app-theme-border, #2a334b);
+  border-radius: 12px;
+  padding: 6px;
+  font-size: 12px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+}
+.mock-drawer div { padding: 6px 8px; border-radius: 6px; }
+</style>
+<style id="theme-vars"></style>
+<style id="theme-css"></style>
+</head>
+<body>
+  <div class="sim-toolbar">
+    <strong>T3 Chibi Theme Simulator</strong>
+    <label>Season: <select id="sel-season"><option value="w-winter-demo">W · Winter Demo</option></select></label>
+    <label>Model: <select id="sel-model"><option value="Gemini 4 Neon High">Gemini 4 Neon High</option>
+<option value="Claude Opus 5.5">Claude Opus 5.5</option>
+<option value="GPT-6.3 Astra">GPT-6.3 Astra</option>
+<option value="Grok 4">Grok 4</option>
+<option value="DeepSeek V4">DeepSeek V4</option>
+<option value="Mistral Large 3">Mistral Large 3</option>
+<option value="Qwen 3.5 Coder">Qwen 3.5 Coder</option>
+<option value="Kimi K2.5">Kimi K2.5</option>
+<option value="GLM-5">GLM-5</option>
+<option value="MiniMax M2">MiniMax M2</option></select></label>
+    <label>Mode:
+      <button id="btn-dark" class="active" type="button">Dark</button>
+      <button id="btn-light" type="button">Light</button>
+    </label>
+    <label>State:
+      <select id="sel-state">
+        <option value="idle">Idle Patrol (20s loop)</option>
+        <option value="typing">Typing (laptop)</option>
+        <option value="working">Working / Streaming (turbo + hearts)</option>
+        <option value="drawer">Command Drawer Open (dimmed)</option>
+      </select>
+    </label>
+  </div>
+  <div class="sim-stage">
+    <div data-workspace-area="conversation">
+      <div data-chat-header>
+        <span>t3-theme — Multi-Model Chibi Preview</span>
+        <span style="opacity:.65;font-weight:400" id="lbl-status">Idle Patrol</span>
+      </div>
+      <div class="messages-timeline-scroll">
+        <div class="msg-col">
+          <div data-message-role="user"><div data-user-message-bubble>Recreate the animated chibi mascot theme for all T3 Code models with seasonal borders!</div></div>
+          <div data-message-role="assistant">Try switching <strong>Model</strong>, <strong>Mode (Dark/Light)</strong>, and <strong>State</strong> above. The mascot, companion pet, and glow accent switch dynamically in pure CSS via <code>[data-chat-provider-model-picker][aria-label]</code>.</div>
+        </div>
+      </div>
+      <div data-chat-composer-overlay="true">
+        <div class="chat-composer-lane">
+          <div data-chat-composer-stack="true">
+            <form data-chat-composer-form="true" onsubmit="return false">
+              <div id="drawer-slot"></div>
+              <div data-slot="composer-host">
+                <div data-chat-composer-surface="true">
+                  <div class="composer-tiptap" id="editor-box">
+                    <p class="is-editor-empty">Ask anything, @ to mention, / for actions</p>
+                  </div>
+                  <div class="composer-footer">
+                    <div class="footer-left">
+                      <span class="sim-icon-btn">+</span>
+                      <button type="button" data-chat-provider-model-picker="true" id="picker-btn" aria-label="Gemini 4 Neon High">
+                        <span class="sim-dot"></span>
+                        <span data-chat-provider-model-picker-label="true" id="picker-label">Gemini 4 Neon High</span>
+                        <span style="opacity:.6">⌄</span>
+                      </button>
+                    </div>
+                    <div class="footer-right" id="actions-slot">
+                      <button type="submit" disabled aria-label="Send message">↑</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+<script>
+const THEMES = {"w-winter-demo": {"name": "W \u00b7 Winter Demo", "webp": "../themes/w-winter-demo.webp", "darkVars": ":root {\n  --app-theme-canvas: #0f121a;\n  --app-theme-chrome: #111520;\n  --app-theme-toolbar: #121622;\n  --app-theme-toolbar-foreground: #edf2ff;\n  --app-theme-toolbar-border: #2a334b;\n  --app-theme-toolbar-control: #1a2133;\n  --app-theme-toolbar-control-foreground: #e5ecff;\n  --app-theme-toolbar-control-hover: #252f49;\n  --app-theme-surface: #141824;\n  --app-theme-surface-raised: #1b2131;\n  --app-theme-surface-overlay: #20273b;\n  --app-theme-text: #eef3ff;\n  --app-theme-text-muted: #98a7c7;\n  --app-theme-border: #28324a;\n  --app-theme-input: #2d3852;\n  --app-theme-focus: #8cb4ff;\n  --app-theme-accent: #8cb4ff;\n  --app-theme-accent-foreground: #0d1322;\n  --app-theme-secondary: #1d2436;\n  --app-theme-secondary-foreground: #dce6ff;\n  --app-theme-muted: #191f2f;\n  --app-theme-muted-foreground: #93a2c4;\n  --app-theme-placeholder: #7686aa;\n  --app-theme-accent-surface: #1d2a47;\n  --app-theme-accent-surface-foreground: #dbe8ff;\n  --app-theme-message-surface: #182034;\n  --app-theme-message-foreground: #edf2ff;\n  --app-theme-message-action: #8cb4ff;\n  --app-theme-message-action-foreground: #0e1526;\n  --app-theme-message-action-hover: #a8c7ff;\n  --app-theme-code-background: #0b0e16;\n  --app-theme-code-foreground: #dbe6ff;\n  --app-theme-sidebar: #0d1018;\n  --app-theme-sidebar-foreground: #dbe4f8;\n  --app-theme-sidebar-muted-foreground: #8291b2;\n  --app-theme-sidebar-control-surface: #171d2c;\n  --app-theme-sidebar-row-hover: #192133;\n  --app-theme-sidebar-row-active: #212b42;\n  --app-theme-sidebar-row-selected: #24314c;\n  --app-theme-sidebar-border: #222b40;\n  --app-theme-terminal-background: #0b0e15;\n  --app-theme-terminal-foreground: #e6edff;\n  --app-theme-terminal-cursor: #a5c8ff;\n  --app-theme-terminal-selection: #2a3b61;\n}", "lightVars": ":root {\n  --app-theme-canvas: #fbfcff;\n  --app-theme-chrome: #f4f6fc;\n  --app-theme-toolbar: #f6f8fd;\n  --app-theme-toolbar-foreground: #1f2740;\n  --app-theme-toolbar-border: #d6dff2;\n  --app-theme-toolbar-control: #eaEFFa;\n  --app-theme-toolbar-control-foreground: #27314f;\n  --app-theme-toolbar-control-hover: #dce4f5;\n  --app-theme-surface: #ffffff;\n  --app-theme-surface-raised: #ffffff;\n  --app-theme-surface-overlay: #f7f9ff;\n  --app-theme-text: #1f2740;\n  --app-theme-text-muted: #5f6e8f;\n  --app-theme-border: #d6dff2;\n  --app-theme-input: #ccd7ee;\n  --app-theme-focus: #5e72e4;\n  --app-theme-accent: #5e72e4;\n  --app-theme-accent-foreground: #ffffff;\n  --app-theme-secondary: #edf1fb;\n  --app-theme-secondary-foreground: #283252;\n  --app-theme-muted: #f1f4fc;\n  --app-theme-muted-foreground: #637292;\n  --app-theme-placeholder: #7d8cab;\n  --app-theme-accent-surface: #e8edfd;\n  --app-theme-accent-surface-foreground: #2d3b7d;\n  --app-theme-message-surface: #edf1fc;\n  --app-theme-message-foreground: #1e2742;\n  --app-theme-message-action: #5e72e4;\n  --app-theme-message-action-foreground: #ffffff;\n  --app-theme-message-action-hover: #4a5fd1;\n  --app-theme-code-background: #f1f4fb;\n  --app-theme-code-foreground: #212b47;\n  --app-theme-sidebar: #f3f5fc;\n  --app-theme-sidebar-foreground: #232c47;\n  --app-theme-sidebar-muted-foreground: #647393;\n  --app-theme-sidebar-control-surface: #e8edf8;\n  --app-theme-sidebar-row-hover: #e5ebf8;\n  --app-theme-sidebar-row-active: #dbe3f6;\n  --app-theme-sidebar-row-selected: #d2dcf4;\n  --app-theme-sidebar-border: #d7e0f2;\n  --app-theme-terminal-background: #f7f9fe;\n  --app-theme-terminal-foreground: #1f2740;\n  --app-theme-terminal-cursor: #5e72e4;\n  --app-theme-terminal-selection: #d2ddf9;\n}", "css": "/* Chibi Winter Xmas \u2014 Multi-Model Animated Chibi Theme for T3 Code */\n/* Atlas: 3840x3500 WebP via var(--theme-background-image), 0.5x CSS scale (1920px 1750px) */\n\n:root {\n  --mascot-y: 0px;\n  --pet-x: 0px;\n  --mascot-glow: #a78bfa;\n  --ledge-pos-x: 100%;\n  --border-left-x: 40%;\n  --border-right-x: 60%;\n  --composer-bg-glass: rgba(255, 255, 255, 0.84);\n  --composer-border-tint: rgba(130, 158, 224, 0.42);\n  --composer-shadow-tint: 0 12px 34px rgba(56, 78, 140, 0.14), 0 0 0 1px rgba(130, 158, 224, 0.18);\n}\n\nhtml.dark {\n  --ledge-pos-x: 0%;\n  --border-left-x: 0%;\n  --border-right-x: 20%;\n  --composer-bg-glass: rgba(20, 26, 40, 0.78);\n  --composer-border-tint: rgba(182, 208, 255, 0.34);\n  --composer-shadow-tint: 0 12px 36px rgba(3, 6, 16, 0.55), 0 0 0 1px rgba(190, 218, 255, 0.14);\n}\n\n/* Conversation backdrop + drifting seasonal particles */\n[data-workspace-area=\"conversation\"] {\n  position: relative !important;\n  isolation: isolate;\n  background-color: var(--app-theme-canvas) !important;\n  background-image: url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27320%27%20height=%27320%27%20viewBox=%270%200%20320%20320%27%3E%20%3Ccircle%20cx=%2728%27%20cy=%2740%27%20r=%271.7%27%20fill=%27%238aa8e8%27%20opacity=%27.55%27/%3E%20%3Ccircle%20cx=%2796%27%20cy=%27112%27%20r=%271.3%27%20fill=%27%23b6c8f5%27%20opacity=%27.45%27/%3E%20%3Ccircle%20cx=%27172%27%20cy=%2724%27%20r=%272.0%27%20fill=%27%238aa8e8%27%20opacity=%27.5%27/%3E%20%3Ccircle%20cx=%27248%27%20cy=%2788%27%20r=%271.5%27%20fill=%27%23b6c8f5%27%20opacity=%27.45%27/%3E%20%3Ccircle%20cx=%27298%27%20cy=%27168%27%20r=%271.2%27%20fill=%27%238aa8e8%27%20opacity=%27.4%27/%3E%20%3Ccircle%20cx=%2754%27%20cy=%27204%27%20r=%271.8%27%20fill=%27%23b6c8f5%27%20opacity=%27.5%27/%3E%20%3Ccircle%20cx=%27144%27%20cy=%27244%27%20r=%271.4%27%20fill=%27%238aa8e8%27%20opacity=%27.45%27/%3E%20%3Ccircle%20cx=%27216%27%20cy=%27292%27%20r=%271.9%27%20fill=%27%23b6c8f5%27%20opacity=%27.5%27/%3E%20%3Ccircle%20cx=%27278%27%20cy=%27256%27%20r=%271.3%27%20fill=%27%23d9b4e8%27%20opacity=%27.4%27/%3E%20%3Ccircle%20cx=%27120%27%20cy=%27170%27%20r=%271.2%27%20fill=%27%238aa8e8%27%20opacity=%27.38%27/%3E%20%3C/svg%3E\"), url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27420%27%20height=%27420%27%20viewBox=%270%200%20420%20420%27%3E%20%3Ccircle%20cx=%2762%27%20cy=%2768%27%20r=%272.8%27%20fill=%27%238aa8e8%27%20opacity=%27.72%27/%3E%20%3Ccircle%20cx=%27188%27%20cy=%27142%27%20r=%272.4%27%20fill=%27%23b6c8f5%27%20opacity=%27.62%27/%3E%20%3Ccircle%20cx=%27336%27%20cy=%2754%27%20r=%273.0%27%20fill=%27%238aa8e8%27%20opacity=%27.68%27/%3E%20%3Ccircle%20cx=%27122%27%20cy=%27286%27%20r=%272.6%27%20fill=%27%238aa8e8%27%20opacity=%27.64%27/%3E%20%3Ccircle%20cx=%27272%27%20cy=%27318%27%20r=%272.2%27%20fill=%27%23b6c8f5%27%20opacity=%27.58%27/%3E%20%3Ccircle%20cx=%27382%27%20cy=%27248%27%20r=%272.9%27%20fill=%27%238aa8e8%27%20opacity=%27.66%27/%3E%20%3Ccircle%20cx=%2744%27%20cy=%27368%27%20r=%272.1%27%20fill=%27%23d9b4e8%27%20opacity=%27.52%27/%3E%20%3C/svg%3E\") !important;\n  background-repeat: repeat, repeat !important;\n  background-size: 320px 320px, 420px 420px !important;\n  animation: t3-particles-drift 20s linear infinite !important;\n}\n\nhtml.dark [data-workspace-area=\"conversation\"] {\n  background-image: url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27320%27%20height=%27320%27%20viewBox=%270%200%20320%20320%27%3E%20%3Ccircle%20cx=%2728%27%20cy=%2740%27%20r=%271.7%27%20fill=%27%23ffffff%27%20opacity=%27.55%27/%3E%20%3Ccircle%20cx=%2796%27%20cy=%27112%27%20r=%271.3%27%20fill=%27%23cfe4ff%27%20opacity=%27.45%27/%3E%20%3Ccircle%20cx=%27172%27%20cy=%2724%27%20r=%272.0%27%20fill=%27%23ffffff%27%20opacity=%27.5%27/%3E%20%3Ccircle%20cx=%27248%27%20cy=%2788%27%20r=%271.5%27%20fill=%27%23cfe4ff%27%20opacity=%27.45%27/%3E%20%3Ccircle%20cx=%27298%27%20cy=%27168%27%20r=%271.2%27%20fill=%27%23ffffff%27%20opacity=%27.4%27/%3E%20%3Ccircle%20cx=%2754%27%20cy=%27204%27%20r=%271.8%27%20fill=%27%23cfe4ff%27%20opacity=%27.5%27/%3E%20%3Ccircle%20cx=%27144%27%20cy=%27244%27%20r=%271.4%27%20fill=%27%23ffffff%27%20opacity=%27.45%27/%3E%20%3Ccircle%20cx=%27216%27%20cy=%27292%27%20r=%271.9%27%20fill=%27%23cfe4ff%27%20opacity=%27.5%27/%3E%20%3Ccircle%20cx=%27278%27%20cy=%27256%27%20r=%271.3%27%20fill=%27%23ffe8b6%27%20opacity=%27.4%27/%3E%20%3Ccircle%20cx=%27120%27%20cy=%27170%27%20r=%271.2%27%20fill=%27%23ffffff%27%20opacity=%27.38%27/%3E%20%3C/svg%3E\"), url(\"data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%27420%27%20height=%27420%27%20viewBox=%270%200%20420%20420%27%3E%20%3Ccircle%20cx=%2762%27%20cy=%2768%27%20r=%272.8%27%20fill=%27%23ffffff%27%20opacity=%27.72%27/%3E%20%3Ccircle%20cx=%27188%27%20cy=%27142%27%20r=%272.4%27%20fill=%27%23cfe4ff%27%20opacity=%27.62%27/%3E%20%3Ccircle%20cx=%27336%27%20cy=%2754%27%20r=%273.0%27%20fill=%27%23ffffff%27%20opacity=%27.68%27/%3E%20%3Ccircle%20cx=%27122%27%20cy=%27286%27%20r=%272.6%27%20fill=%27%23ffffff%27%20opacity=%27.64%27/%3E%20%3Ccircle%20cx=%27272%27%20cy=%27318%27%20r=%272.2%27%20fill=%27%23cfe4ff%27%20opacity=%27.58%27/%3E%20%3Ccircle%20cx=%27382%27%20cy=%27248%27%20r=%272.9%27%20fill=%27%23ffffff%27%20opacity=%27.66%27/%3E%20%3Ccircle%20cx=%2744%27%20cy=%27368%27%20r=%272.1%27%20fill=%27%23ffe8b6%27%20opacity=%27.52%27/%3E%20%3C/svg%3E\") !important;\n}\n\n/* Seasonal watercolor side borders (left + right, non-interactive) */\n[data-workspace-area=\"conversation\"]::before,\n[data-workspace-area=\"conversation\"]::after {\n  content: \"\";\n  position: absolute;\n  top: 0;\n  /* Keep the original 847 x 1512 crop proportions, not the packed tile ratio. */\n  width: min(14%, 168px, 30vh);\n  aspect-ratio: 847 / 1512;\n  mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%);\n  pointer-events: none;\n  z-index: 1;\n  background-image: var(--theme-background-image);\n  background-repeat: no-repeat;\n  background-size: 600% 250%;\n  opacity: 0.80;\n  transition: opacity 280ms ease;\n}\n\n[data-workspace-area=\"conversation\"]::before {\n  left: 0;\n  background-position: var(--border-left-x) 100%;\n}\n\n[data-workspace-area=\"conversation\"]::after {\n  right: 0;\n  background-position: var(--border-right-x) 100%;\n}\n\n/* Keep chat text, header, and composer cleanly above watercolor edges */\n[data-chat-header],\n.messages-timeline-scroll {\n  position: relative;\n  z-index: 2;\n}\n\n[data-chat-composer-overlay=\"true\"] {\n  z-index: 20 !important;\n}\n\n/* Responsive border attenuation on narrower viewports */\n@media (max-width: 1120px) {\n  [data-workspace-area=\"conversation\"]::before,\n  [data-workspace-area=\"conversation\"]::after {\n    width: min(13%, 120px, 28vh);\n    opacity: 0.64;\n  }\n}\n\n@media (max-width: 760px) {\n  [data-workspace-area=\"conversation\"]::before,\n  [data-workspace-area=\"conversation\"]::after {\n    width: min(11%, 64px, 24vh);\n    opacity: 0.32;\n  }\n}\n\n/* Composer card polish (do NOT clobber composer-shell::before or composer-host::after!) */\n[data-chat-composer-stack=\"true\"] {\n  position: relative !important;\n}\n\n[data-slot=\"composer-host\"] {\n  box-shadow: var(--composer-shadow-tint) !important;\n  border-color: var(--composer-border-tint) !important;\n}\n\n[data-chat-composer-surface=\"true\"] {\n  background-color: var(--composer-bg-glass) !important;\n  border-radius: 16px !important;\n  backdrop-filter: blur(14px) saturate(1.18) !important;\n  -webkit-backdrop-filter: blur(14px) saturate(1.18) !important;\n  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--mascot-glow) 22%, transparent) !important;\n}\n\nhtml.dark [data-chat-composer-surface=\"true\"] {\n  background-image: url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 120' preserveAspectRatio='none'><g fill='none' stroke='%23dff0ff' stroke-width='0.9' opacity='0.26' stroke-linecap='round'><path d='M338 0 L356 26 L382 14 M356 26 L364 48 L398 42 M376 0 L388 30 L420 22 M392 38 L408 64 L420 56'/><path d='M420 82 L396 94 L378 120 M402 90 L384 78 M366 120 L358 102'/><path d='M68 0 L48 22 L18 14 M48 22 L38 44 L8 38 M28 0 L18 28 L0 24'/><path d='M0 84 L22 96 L38 120 M16 92 L34 80'/></g></svg>\") !important;\n  background-size: 100% 100% !important;\n  background-repeat: no-repeat !important;\n}\n:root:not(.dark) [data-chat-composer-surface=\"true\"] {\n  background-image: url(\"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 120' preserveAspectRatio='none'><g fill='none' stroke='%238aa9ea' stroke-width='0.9' opacity='0.24' stroke-linecap='round'><path d='M338 0 L356 26 L382 14 M356 26 L364 48 L398 42 M376 0 L388 30 L420 22 M392 38 L408 64 L420 56'/><path d='M420 82 L396 94 L378 120 M402 90 L384 78 M366 120 L358 102'/><path d='M68 0 L48 22 L18 14 M48 22 L38 44 L8 38 M28 0 L18 28 L0 24'/><path d='M0 84 L22 96 L38 120 M16 92 L34 80'/></g></svg>\") !important;\n  background-size: 100% 100% !important;\n  background-repeat: no-repeat !important;\n}\n\n/* Seasonal composer ledge (snow cap / sakura petals / maple leaves / aurora rim) */\n[data-chat-composer-stack=\"true\"]::before {\n  content: \"\";\n  position: absolute;\n  left: -4px;\n  right: -4px;\n  top: -24px;\n  height: 35px;\n  pointer-events: none;\n  z-index: 24;\n  background-image: var(--theme-background-image);\n  background-repeat: no-repeat;\n  background-size: 200% 5000%;\n  background-position: var(--ledge-pos-x) 59.183673%;\n}\n\n/* Synced FX layer (jump burst during idle patrol, sparkle/heart burst while working) */\n[data-chat-composer-stack=\"true\"]::after {\n  content: \"\";\n  position: absolute;\n  left: calc(24% - 64px);\n  top: -102px;\n  width: 128px;\n  height: 96px;\n  pointer-events: none;\n  z-index: 23;\n  background-image: var(--theme-background-image);\n  background-repeat: no-repeat;\n  background-size: 1920px 1750px;\n  background-position: -1280px -1050px;\n  opacity: 0;\n  animation: t3-fx-idle-sync 20s linear infinite;\n}\n\n/* Model-reactive sprite selection via T3 Code's ProviderModelPicker aria-label */\n[data-chat-composer-form=\"true\"] {\n  position: relative !important;\n}\n\n/* claude */\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"claude\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"opus\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"sonnet\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"haiku\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"fable\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"anthropic\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker] .text-\\[\\#d97757\\]) {\n  --mascot-y: -96px;\n  --pet-x: -192px;\n  --mascot-glow: #f59e0b;\n}\n/* openai */\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"gpt\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"codex\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"openai\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"astra\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"sol\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"terra\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"luna\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"o1\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"o3\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"o4\" i]) {\n  --mascot-y: -192px;\n  --pet-x: -384px;\n  --mascot-glow: #c4b5fd;\n}\n/* grok */\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"grok\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"xai\" i]) {\n  --mascot-y: -288px;\n  --pet-x: -576px;\n  --mascot-glow: #f43f5e;\n}\n/* deepseek */\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"deepseek\" i]) {\n  --mascot-y: -384px;\n  --pet-x: -768px;\n  --mascot-glow: #38bdf8;\n}\n/* mistral */\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"mistral\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"devstral\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"codestral\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"pixtral\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"ministral\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"magistral\" i]) {\n  --mascot-y: -480px;\n  --pet-x: -960px;\n  --mascot-glow: #fb923c;\n}\n/* qwen */\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"qwen\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"qwq\" i]) {\n  --mascot-y: -576px;\n  --pet-x: -1152px;\n  --mascot-glow: #818cf8;\n}\n/* kimi */\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"kimi\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"moonshot\" i]) {\n  --mascot-y: -672px;\n  --pet-x: -1344px;\n  --mascot-glow: #e2e8f0;\n}\n/* glm */\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"glm\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"zhipu\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"z.ai\" i]) {\n  --mascot-y: -768px;\n  --pet-x: -1536px;\n  --mascot-glow: #60a5fa;\n}\n/* minimax */\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"minimax\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"llama\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"doubao\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"kiro\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"muse\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"pi\" i]),\n[data-chat-composer-form=\"true\"]:has([data-chat-provider-model-picker][aria-label*=\"fx\" i]) {\n  --mascot-y: -864px;\n  --pet-x: -1728px;\n  --mascot-glow: #67e8f9;\n}\n\n/* Chibi AI Mascot actor (96x96 CSS, 192x192 2x Retina source) */\n[data-chat-composer-form=\"true\"]::before {\n  content: \"\";\n  position: absolute;\n  top: -90px;\n  left: calc(74% - 48px);\n  width: 96px;\n  height: 96px;\n  pointer-events: none;\n  z-index: 26;\n  background-image: var(--theme-background-image);\n  background-repeat: no-repeat;\n  background-size: 1920px 1750px;\n  background-position: 0px var(--mascot-y);\n  filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.28));\n  will-change: left, transform, background-position;\n  animation: t3-mascot-patrol 20s linear infinite;\n  transition: opacity 220ms ease;\n}\n\n/* Companion Pet actor (48x48 CSS, 96x96 2x Retina source) */\n[data-chat-composer-form=\"true\"]::after {\n  content: \"\";\n  position: absolute;\n  top: -68px;\n  left: calc(74% + 48px);\n  width: 48px;\n  height: 48px;\n  pointer-events: none;\n  z-index: 25;\n  background-image: var(--theme-background-image);\n  background-repeat: no-repeat;\n  background-size: 1920px 1750px;\n  background-position: var(--pet-x) -960px;\n  filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--mascot-glow) 42%, transparent));\n  will-change: left, transform, background-position;\n  animation: t3-pet-patrol 20s linear infinite, t3-pet-bob 2.2s ease-in-out infinite;\n  transition: opacity 220ms ease;\n}\n\n/* Live TYPING state: user has typed content -> mascot sits & codes on laptop! */\n[data-chat-composer-form=\"true\"]:has(button[type=\"submit\"]:not(:disabled))::before,\n[data-chat-composer-form=\"true\"]:has(.composer-tiptap):not(:has(.is-editor-empty))::before {\n  left: calc(58% - 48px);\n  top: -88px;\n  transform: translateY(0);\n  animation: t3-mascot-type 0.8s step-end infinite;\n}\n\n[data-chat-composer-form=\"true\"]:has(button[type=\"submit\"]:not(:disabled))::after,\n[data-chat-composer-form=\"true\"]:has(.composer-tiptap):not(:has(.is-editor-empty))::after {\n  left: calc(58% - 92px);\n  top: -96px;\n  animation: t3-pet-frames 0.9s step-end infinite, t3-pet-bob 1.5s ease-in-out infinite;\n}\n\n/* Live WORKING / STREAMING state: Stop button visible -> turbo coding + hearts & sparkles! */\n[data-chat-composer-form=\"true\"]:has(button[aria-label*=\"Stop\" i])::before {\n  left: calc(58% - 48px);\n  top: -88px;\n  animation: t3-mascot-type 0.42s step-end infinite, t3-mascot-excited 0.42s ease-in-out infinite;\n}\n\n[data-chat-composer-form=\"true\"]:has(button[aria-label*=\"Stop\" i])::after {\n  left: calc(58% - 92px);\n  top: -102px;\n  animation: t3-pet-frames 0.45s step-end infinite, t3-pet-orbit 1.4s ease-in-out infinite;\n}\n\n[data-chat-composer-stack=\"true\"]:has(button[aria-label*=\"Stop\" i])::after {\n  left: calc(58% - 64px);\n  top: -120px;\n  opacity: 0.96;\n  background-position-y: -1146px;\n  animation: t3-fx-work 0.95s step-end infinite;\n}\n\n/* Polite drawer courtesy: soften mascot when slash/mention popup is open */\n[data-chat-composer-form=\"true\"]:has([data-composer-command-drawer])::before,\n[data-chat-composer-form=\"true\"]:has([data-composer-command-drawer])::after {\n  opacity: 0.2 !important;\n}\n\n/* Compact mascot on narrow panes */\n@media (max-width: 640px) {\n  [data-chat-composer-form=\"true\"]::before {\n    transform-origin: bottom center;\n    scale: 0.78;\n    top: -86px;\n  }\n  [data-chat-composer-form=\"true\"]::after {\n    scale: 0.76;\n    top: -64px;\n  }\n}\n\n/* Keyframes */\n@keyframes t3-particles-drift {\n  0%   { background-position: 0px 0px, 0px 0px; }\n  50%  { background-position: 42px 160px, -28px 210px; }\n  100% { background-position: 0px 320px, 0px 420px; }\n}\n\n/* 20s autonomous idle patrol choreography (matching the X video beat-for-beat)\n   0\u201314%  : Idle & wink at right (74%)\n   14\u201326% : Run left (74% -> 24%)\n   26\u201336% : Joyful jump with sparkle burst at left (24%)\n   36\u201348% : Run right to center-right (24% -> 58%)\n   48\u201380% : Sit & type on laptop (58%)\n   80\u201390% : Run right back to right spot (58% -> 74%)\n   90\u2013100%: Idle & happy wink (74%)\n*/\n@keyframes t3-mascot-patrol {\n  0%      { left: calc(74% - 48px); transform: translateY(0); background-position-x: 0px; }\n  3.5%    { left: calc(74% - 48px); transform: translateY(0); background-position-x: -96px; }\n  7%      { left: calc(74% - 48px); transform: translateY(-2px); background-position-x: -192px; }\n  10.5%   { left: calc(74% - 48px); transform: translateY(0); background-position-x: -288px; }\n  13.99%  { left: calc(74% - 48px); transform: translateY(0); background-position-x: -96px; }\n\n  /* Run Left (4-frame loop x 3 cycles = 12 steps across 14%..26%) */\n  14%     { left: calc(74% - 48px); transform: translateY(0); background-position-x: -384px; }\n  15%     { left: calc(69.8% - 48px); transform: translateY(-2px); background-position-x: -480px; }\n  16%     { left: calc(65.6% - 48px); transform: translateY(0); background-position-x: -576px; }\n  17%     { left: calc(61.5% - 48px); transform: translateY(-3px); background-position-x: -672px; }\n  18%     { left: calc(57.3% - 48px); transform: translateY(0); background-position-x: -384px; }\n  19%     { left: calc(53.1% - 48px); transform: translateY(-2px); background-position-x: -480px; }\n  20%     { left: calc(49.0% - 48px); transform: translateY(0); background-position-x: -576px; }\n  21%     { left: calc(44.8% - 48px); transform: translateY(-3px); background-position-x: -672px; }\n  22%     { left: calc(40.6% - 48px); transform: translateY(0); background-position-x: -384px; }\n  23%     { left: calc(36.5% - 48px); transform: translateY(-2px); background-position-x: -480px; }\n  24%     { left: calc(32.3% - 48px); transform: translateY(0); background-position-x: -576px; }\n  25%     { left: calc(28.1% - 48px); transform: translateY(-3px); background-position-x: -672px; }\n\n  /* Joyful Jump at left (26%..36%) */\n  26%     { left: calc(24% - 48px); transform: translateY(2px); background-position-x: -1152px; }\n  28%     { left: calc(24% - 48px); transform: translateY(-16px); background-position-x: -1248px; }\n  31%     { left: calc(24% - 48px); transform: translateY(-30px); background-position-x: -1344px; }\n  33.5%   { left: calc(24% - 48px); transform: translateY(-14px); background-position-x: -1248px; }\n  35%     { left: calc(24% - 48px); transform: translateY(0); background-position-x: -1440px; }\n\n  /* Run Right (24% -> 58%, 36%..48%) */\n  36%     { left: calc(24% - 48px); transform: translateY(0); background-position-x: -768px; }\n  37.5%   { left: calc(28.2% - 48px); transform: translateY(-2px); background-position-x: -864px; }\n  39%     { left: calc(32.5% - 48px); transform: translateY(0); background-position-x: -960px; }\n  40.5%   { left: calc(36.7% - 48px); transform: translateY(-3px); background-position-x: -1056px; }\n  42%     { left: calc(41.0% - 48px); transform: translateY(0); background-position-x: -768px; }\n  43.5%   { left: calc(45.2% - 48px); transform: translateY(-2px); background-position-x: -864px; }\n  45%     { left: calc(49.5% - 48px); transform: translateY(0); background-position-x: -960px; }\n  46.5%   { left: calc(53.7% - 48px); transform: translateY(-3px); background-position-x: -1056px; }\n\n  /* Sit & Type on Laptop at 58% (48%..80%) */\n  48%     { left: calc(58% - 48px); transform: translateY(2px); background-position-x: -1536px; }\n  51%     { left: calc(58% - 48px); transform: translateY(2px); background-position-x: -1632px; }\n  54%     { left: calc(58% - 48px); transform: translateY(1px); background-position-x: -1728px; }\n  57%     { left: calc(58% - 48px); transform: translateY(2px); background-position-x: -1824px; }\n  60%     { left: calc(58% - 48px); transform: translateY(2px); background-position-x: -1536px; }\n  63%     { left: calc(58% - 48px); transform: translateY(2px); background-position-x: -1632px; }\n  66%     { left: calc(58% - 48px); transform: translateY(1px); background-position-x: -1728px; }\n  69%     { left: calc(58% - 48px); transform: translateY(2px); background-position-x: -1824px; }\n  72%     { left: calc(58% - 48px); transform: translateY(2px); background-position-x: -1536px; }\n  75%     { left: calc(58% - 48px); transform: translateY(2px); background-position-x: -1632px; }\n  78%     { left: calc(58% - 48px); transform: translateY(1px); background-position-x: -1728px; }\n\n  /* Run Right back to resting spot (58% -> 74%, 80%..90%) */\n  80%     { left: calc(58% - 48px); transform: translateY(0); background-position-x: -768px; }\n  82%     { left: calc(61.2% - 48px); transform: translateY(-2px); background-position-x: -864px; }\n  84%     { left: calc(64.4% - 48px); transform: translateY(0); background-position-x: -960px; }\n  86%     { left: calc(67.6% - 48px); transform: translateY(-3px); background-position-x: -1056px; }\n  88%     { left: calc(70.8% - 48px); transform: translateY(0); background-position-x: -768px; }\n\n  /* Return to idle & wink (90%..100%) */\n  90%     { left: calc(74% - 48px); transform: translateY(0); background-position-x: 0px; }\n  93.5%   { left: calc(74% - 48px); transform: translateY(0); background-position-x: -96px; }\n  97%     { left: calc(74% - 48px); transform: translateY(-1px); background-position-x: -288px; }\n  100%    { left: calc(74% - 48px); transform: translateY(0); background-position-x: 0px; }\n}\n\n/* Companion pet tracks mascot position & cycles its 4 frames */\n@keyframes t3-pet-patrol {\n  0%      { left: calc(74% + 52px); background-position-x: var(--pet-x); }\n  7%      { left: calc(74% + 52px); background-position-x: calc(var(--pet-x) - 48px); }\n  14%     { left: calc(74% + 56px); background-position-x: calc(var(--pet-x) - 96px); }\n  25%     { left: calc(28% + 56px); background-position-x: calc(var(--pet-x) - 144px); }\n  31%     { left: calc(24% + 58px); background-position-x: calc(var(--pet-x) - 144px); }\n  36%     { left: calc(24% - 56px); background-position-x: calc(var(--pet-x) - 96px); }\n  48%     { left: calc(58% - 92px); background-position-x: var(--pet-x); }\n  56%     { left: calc(58% - 92px); background-position-x: calc(var(--pet-x) - 48px); }\n  64%     { left: calc(58% - 92px); background-position-x: calc(var(--pet-x) - 96px); }\n  72%     { left: calc(58% - 92px); background-position-x: calc(var(--pet-x) - 144px); }\n  80%     { left: calc(58% - 56px); background-position-x: calc(var(--pet-x) - 48px); }\n  90%     { left: calc(74% + 52px); background-position-x: var(--pet-x); }\n  100%    { left: calc(74% + 52px); background-position-x: var(--pet-x); }\n}\n\n/* Synced jump burst FX during 26%..36% of idle patrol */\n@keyframes t3-fx-idle-sync {\n  0%, 26.9%  { opacity: 0; background-position: -1280px -1050px; }\n  27.5%      { opacity: 0.95; background-position: -1280px -1050px; }\n  29.5%      { opacity: 1; background-position: -1408px -1050px; }\n  31.8%      { opacity: 0.95; background-position: -1536px -1050px; }\n  34.0%      { opacity: 0.72; background-position: -1664px -1050px; }\n  36.0%, 100% { opacity: 0; background-position: -1664px -1050px; }\n}\n\n/* Typing & working sprite loops */\n@keyframes t3-mascot-type {\n  0%, 24.99%  { background-position-x: -1536px; }\n  25%, 49.99% { background-position-x: -1632px; }\n  50%, 74.99% { background-position-x: -1728px; }\n  75%, 100%   { background-position-x: -1824px; }\n}\n\n@keyframes t3-mascot-excited {\n  0%, 100% { transform: translateY(0px); }\n  50%      { transform: translateY(-4px); }\n}\n\n@keyframes t3-pet-frames {\n  0%, 24.99%  { background-position-x: var(--pet-x); }\n  25%, 49.99% { background-position-x: calc(var(--pet-x) - 48px); }\n  50%, 74.99% { background-position-x: calc(var(--pet-x) - 96px); }\n  75%, 100%   { background-position-x: calc(var(--pet-x) - 144px); }\n}\n\n@keyframes t3-pet-bob {\n  0%, 100% { transform: translateY(0px); }\n  50%      { transform: translateY(-7px); }\n}\n\n@keyframes t3-pet-orbit {\n  0%, 100% { transform: translate(0px, 0px) rotate(-4deg); }\n  25%      { transform: translate(8px, -10px) rotate(4deg); }\n  50%      { transform: translate(0px, -16px) rotate(-3deg); }\n  75%      { transform: translate(-8px, -6px) rotate(5deg); }\n}\n\n@keyframes t3-fx-work {\n  0%, 24.99%  { background-position-x: -1280px; }\n  25%, 49.99% { background-position-x: -1408px; }\n  50%, 74.99% { background-position-x: -1536px; }\n  75%, 100%   { background-position-x: -1664px; }\n}\n\n/* Accessibility: honor prefers-reduced-motion */\n@media (prefers-reduced-motion: reduce) {\n  [data-workspace-area=\"conversation\"],\n  [data-chat-composer-form=\"true\"]::before,\n  [data-chat-composer-form=\"true\"]::after,\n  [data-chat-composer-stack=\"true\"]::after {\n    animation: none !important;\n  }\n  [data-chat-composer-form=\"true\"]::before {\n    left: calc(74% - 48px);\n    background-position-x: -96px;\n  }\n  [data-chat-composer-form=\"true\"]::after {\n    left: calc(74% + 52px);\n    background-position-x: var(--pet-x);\n  }\n  [data-chat-composer-stack=\"true\"]::after {\n    opacity: 0 !important;\n  }\n}\n"}};
+const selSeason = document.getElementById("sel-season");
+const selModel = document.getElementById("sel-model");
+const selState = document.getElementById("sel-state");
+const btnDark = document.getElementById("btn-dark");
+const btnLight = document.getElementById("btn-light");
+const styleVars = document.getElementById("theme-vars");
+const styleCss = document.getElementById("theme-css");
+const pickerBtn = document.getElementById("picker-btn");
+const pickerLbl = document.getElementById("picker-label");
+const editorBox = document.getElementById("editor-box");
+const actionsSlot = document.getElementById("actions-slot");
+const drawerSlot = document.getElementById("drawer-slot");
+const lblStatus = document.getElementById("lbl-status");
+
+let isDark = true;
+function applyTheme() {
+  const tid = selSeason.value;
+  const t = THEMES[tid];
+  document.documentElement.classList.toggle("dark", isDark);
+  document.documentElement.style.setProperty("--theme-background-image", `url("${t.webp}")`);
+  styleVars.textContent = isDark ? t.darkVars : t.lightVars;
+  styleCss.textContent = t.css;
+  btnDark.classList.toggle("active", isDark);
+  btnLight.classList.toggle("active", !isDark);
+}
+function applyModel() {
+  const m = selModel.value;
+  pickerBtn.setAttribute("aria-label", m);
+  pickerLbl.textContent = m;
+}
+function applyState() {
+  const st = selState.value;
+  drawerSlot.innerHTML = "";
+  if (st === "idle") {
+    editorBox.innerHTML = '<p class="is-editor-empty">Ask anything, @ to mention, / for actions</p>';
+    actionsSlot.innerHTML = '<button type="submit" disabled aria-label="Send message">↑</button>';
+    lblStatus.textContent = "Idle Patrol";
+  } else if (st === "typing") {
+    editorBox.innerHTML = '<p>Make the glow a little softer</p>';
+    actionsSlot.innerHTML = '<button type="submit" aria-label="Send message">↑</button>';
+    lblStatus.textContent = "Typing (Laptop)";
+  } else if (st === "working") {
+    editorBox.innerHTML = '<p class="is-editor-empty">Streaming response…</p>';
+    actionsSlot.innerHTML = '<button type="button" class="stop-btn" aria-label="Stop generation">■</button>';
+    lblStatus.textContent = "Working / Streaming";
+  } else if (st === "drawer") {
+    editorBox.innerHTML = '<p>/theme</p>';
+    actionsSlot.innerHTML = '<button type="submit" aria-label="Send message">↑</button>';
+    drawerSlot.innerHTML = '<div data-composer-command-drawer="true" class="mock-drawer"><div><strong>/theme</strong> — Switch theme</div><div><strong>/clear</strong> — Reset thread</div><div><strong>@file</strong> — Attach context</div></div>';
+    lblStatus.textContent = "Command Drawer Open";
+  }
+}
+selSeason.addEventListener("change", applyTheme);
+selModel.addEventListener("change", applyModel);
+selState.addEventListener("change", applyState);
+btnDark.addEventListener("click", () => { isDark = true; applyTheme(); });
+btnLight.addEventListener("click", () => { isDark = false; applyTheme(); });
+selSeason.value = "w-winter-demo";
+applyTheme();
+applyModel();
+applyState();
+</script>
+</body>
+</html>
