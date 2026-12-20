@@ -518,7 +518,7 @@ html, body {{ height: auto; background: transparent !important; }}
       <div class="messages-timeline-scroll">
         <div class="msg-col">
           <div data-message-role="user"><div data-user-message-bubble>Can we try a seasonal palette?</div></div>
-          <div data-message-role="assistant">Here’s a seasonal draft, with a tiny fox and its companion keeping watch over the composer.</div>
+          <div data-message-role="assistant">Here’s a seasonal draft, with a chibi mascot and its companion keeping watch over the composer.</div>
         </div>
       </div>
       <div data-chat-composer-overlay="true">

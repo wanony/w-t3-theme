@@ -1,12 +1,12 @@
 # w-t3-theme
 
-A T3 Code theme pack with model-aware original fox-and-star mascots. The theme changes the look of a running T3 Code environment; it does not install providers, sign into accounts, or grant access to paid models.
+A T3 Code theme pack with ten distinct, model-aware chibi mascots and their companion pets. The theme changes the look of a running T3 Code environment; it does not install providers, sign into accounts, or grant access to paid models.
 
 | Winter · dark | Winter · light |
 | --- | --- |
 | ![Winter dark with falling snow](docs/winter-dark.png) | ![Winter light with a typing fox](docs/winter-light.png) |
 
-All images are rendered with the included theme in a fictional T3-style preview. No real workspace, chats, or third-party reference art are included.
+All images are rendered with the included theme in a fictional T3-style preview. No real workspace, chats, or source reference images are included. The generated mascot and companion sheets live in `assets/raw/` so you can rebuild or customize them.
 
 ## Seasons
 
@@ -34,7 +34,7 @@ The theme itself is CSS and cannot read the date. To keep it current automatical
 
 ## Mascot mappings
 
-These are **appearance mappings**, not a list of first-class T3 providers. The theme looks at the composer model picker's label, so the same model can work through different harnesses if it exposes a recognized name. Unmatched labels use the Gemini/default fox. Each family has its own palette, pet and glow; all share the original fox design.
+These are **appearance mappings**, not a list of first-class T3 providers. The theme looks at the composer model picker's label, so the same model can work through different harnesses if it exposes a recognized name. Unmatched labels use the Gemini/default fox. Each family has its own character, companion, frames and glow. The images below use the same generated sprites shipped in the public theme.
 
 | Family | Example label (used in screenshot) | Preview |
 | --- | --- | --- |
@@ -55,43 +55,43 @@ These are **appearance mappings**, not a list of first-class T3 providers. The t
 
 **Google Gemini / Antigravity**
 
-![Google Gemini / Antigravity fox and companion in a demo composer](docs/provider-gemini.png)
+![Google Gemini / Antigravity mascot and companion in a demo composer](docs/provider-gemini.png)
 
 **Anthropic Claude**
 
-![Anthropic Claude fox and companion in a demo composer](docs/provider-claude.png)
+![Anthropic Claude mascot and companion in a demo composer](docs/provider-claude.png)
 
 **OpenAI / Codex**
 
-![OpenAI / Codex fox and companion in a demo composer](docs/provider-openai.png)
+![OpenAI / Codex mascot and companion in a demo composer](docs/provider-openai.png)
 
 **xAI Grok**
 
-![xAI Grok fox and companion in a demo composer](docs/provider-grok.png)
+![xAI Grok mascot and companion in a demo composer](docs/provider-grok.png)
 
 **DeepSeek**
 
-![DeepSeek fox and companion in a demo composer](docs/provider-deepseek.png)
+![DeepSeek mascot and companion in a demo composer](docs/provider-deepseek.png)
 
 **Mistral**
 
-![Mistral fox and companion in a demo composer](docs/provider-mistral.png)
+![Mistral mascot and companion in a demo composer](docs/provider-mistral.png)
 
 **Alibaba Qwen**
 
-![Alibaba Qwen fox and companion in a demo composer](docs/provider-qwen.png)
+![Alibaba Qwen mascot and companion in a demo composer](docs/provider-qwen.png)
 
 **Moonshot Kimi**
 
-![Moonshot Kimi fox and companion in a demo composer](docs/provider-kimi.png)
+![Moonshot Kimi mascot and companion in a demo composer](docs/provider-kimi.png)
 
 **Zhipu / Z.ai GLM**
 
-![Zhipu / Z.ai GLM fox and companion in a demo composer](docs/provider-glm.png)
+![Zhipu / Z.ai GLM mascot and companion in a demo composer](docs/provider-glm.png)
 
 **MiniMax**
 
-![MiniMax fox and companion in a demo composer](docs/provider-minimax.png)
+![MiniMax mascot and companion in a demo composer](docs/provider-minimax.png)
 
 </details>
 
@@ -101,4 +101,4 @@ See [the contributor and agent guide](docs/EXTENDING.md) for aliases, character 
 
 ## Licence
 
-[GNU General Public License v3.0](LICENSE) (GPL-3.0-only) for the code and original assets in this repository. The official download is free. GPLv3 allows redistribution, including for a fee, and requires distributors of modified versions to provide the corresponding source under GPLv3. T3 Code and the model/provider brands are separate projects and not covered by this licence.
+[GNU General Public License v3.0](LICENSE) (GPL-3.0-only) for the project code and included artwork, to the extent we can grant rights in them. The official download is free. GPLv3 allows redistribution, including for a fee, and requires distributors of modified versions to provide the corresponding source under GPLv3. T3 Code and the model/provider brands are separate projects and not covered by this licence.
