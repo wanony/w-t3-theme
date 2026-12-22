@@ -3,6 +3,7 @@ __pycache__/
 .DS_Store
 assets/raw/*
 !assets/raw/mascots/
+!assets/raw/mascots-winter/
 !assets/raw/pets/
 assets/drafts/
 assets/references/

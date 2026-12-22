@@ -18,8 +18,8 @@ Features:
 
 from __future__ import annotations
 
+import argparse
 import collections
-import sys
 from pathlib import Path
 from typing import List, Tuple
 
@@ -28,8 +28,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_MASCOTS = ROOT / "assets" / "raw" / "mascots"
+RAW_MASCOTS_WINTER = ROOT / "assets" / "raw" / "mascots-winter"
 RAW_PETS = ROOT / "assets" / "raw" / "pets"
 OUT_MASCOTS = ROOT / "assets" / "processed" / "mascots"
+OUT_MASCOTS_WINTER = ROOT / "assets" / "processed" / "mascots-winter"
 OUT_PETS = ROOT / "assets" / "processed" / "pets"
 OUT_QA = ROOT / "assets" / "processed" / "qa"
 
@@ -57,6 +59,8 @@ CELL_HFLIPS = {
     ("qwen", 3, 0),
     ("qwen", 3, 1),
 }
+
+WINTER_CELL_HFLIPS: set[tuple[str, int, int]] = set()
 
 
 def sample_border_bg(rgb: np.ndarray) -> np.ndarray:
@@ -344,8 +348,13 @@ def align_sprite_to_cell(
     return canvas
 
 
-def process_mascot(name: str) -> Image.Image:
-    src_path = RAW_MASCOTS / f"{name}.png"
+def process_mascot(
+    name: str,
+    raw_dir: Path = RAW_MASCOTS,
+    out_dir: Path = OUT_MASCOTS,
+    cell_flips: set[tuple[str, int, int]] = CELL_HFLIPS,
+) -> Image.Image:
+    src_path = raw_dir / f"{name}.png"
     if not src_path.exists():
         raise FileNotFoundError(f"Missing raw mascot sheet: {src_path}")
 
@@ -382,7 +391,7 @@ def process_mascot(name: str) -> Image.Image:
                 strip.paste(frame, ((12 + c) * CELL, 0), frame)
             elif r == 3:  # Sit & Type on Laptop -> Cols 16..19
                 frame = align_sprite_to_cell(cell_clean, CELL, target_h=136, max_w=178, bottom_y=184, center_mode="median")
-                if (name, r, c) in CELL_HFLIPS:
+                if (name, r, c) in cell_flips:
                     frame = frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
                 strip.paste(frame, ((16 + c) * CELL, 0), frame)
 
@@ -391,7 +400,7 @@ def process_mascot(name: str) -> Image.Image:
         mirrored = frame.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
         strip.paste(mirrored, ((8 + c) * CELL, 0), mirrored)
 
-    out_path = OUT_MASCOTS / f"{name}.png"
+    out_path = out_dir / f"{name}.png"
     strip.save(out_path, optimize=True)
     print(f"  [mascot] {name:10s} -> {out_path.name} ({strip.size[0]}x{strip.size[1]}) cuts y={y_cuts} x={x_cuts}")
     return strip
@@ -455,7 +464,11 @@ def draw_checker_bg(width: int, height: int, dark: bool) -> Image.Image:
     return Image.fromarray(arr, mode="RGBA")
 
 
-def build_qa_sheet(strips: List[Tuple[str, Image.Image]], pets: Image.Image | None) -> None:
+def build_qa_sheet(
+    strips: List[Tuple[str, Image.Image]],
+    pets: Image.Image | None,
+    qa_name: str = "mascots-qa.png",
+) -> None:
     """Render processed mascot rows (sample 8 key frames each + optional pets) on split dark/light checkerboard."""
     thumb = 96
     label_w = 110
@@ -491,36 +504,58 @@ def build_qa_sheet(strips: List[Tuple[str, Image.Image]], pets: Image.Image | No
                 crop = pets.crop((pc * PET_CELL, 0, (pc + 1) * PET_CELL, PET_CELL))
                 sheet.paste(crop, (label_w + (len(cols_show) + j) * thumb, y), crop)
 
-    out_path = OUT_QA / "mascots-qa.png"
+    out_path = OUT_QA / qa_name
     sheet.save(out_path)
     print(f"  [QA]     saved {out_path} ({sheet.size[0]}x{sheet.size[1]})")
 
 
 def main() -> None:
-    OUT_MASCOTS.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser(description="Process chibi mascot & pet sprite sheets.")
+    parser.add_argument("--set", dest="outfit_set", choices=["standard", "winter"], default="standard")
+    parser.add_argument("mascots", nargs="*", help="Optional subset of mascot names to reprocess.")
+    args = parser.parse_args()
+
+    if args.outfit_set == "winter":
+        raw_dir = RAW_MASCOTS_WINTER
+        out_dir = OUT_MASCOTS_WINTER
+        cell_flips = WINTER_CELL_HFLIPS
+        qa_name = "mascots-winter-qa.png"
+    else:
+        raw_dir = RAW_MASCOTS
+        out_dir = OUT_MASCOTS
+        cell_flips = CELL_HFLIPS
+        qa_name = "mascots-qa.png"
+
+    out_dir.mkdir(parents=True, exist_ok=True)
     OUT_PETS.mkdir(parents=True, exist_ok=True)
     OUT_QA.mkdir(parents=True, exist_ok=True)
 
-    targets = sys.argv[1:] if len(sys.argv) > 1 else MASCOTS
+    targets = args.mascots if args.mascots else MASCOTS
     strips: List[Tuple[str, Image.Image]] = []
     for name in MASCOTS:
-        raw_p = RAW_MASCOTS / f"{name}.png"
-        out_p = OUT_MASCOTS / f"{name}.png"
+        raw_p = raw_dir / f"{name}.png"
+        out_p = out_dir / f"{name}.png"
         if name in targets and raw_p.exists():
-            strips.append((name, process_mascot(name)))
+            strips.append((name, process_mascot(name, raw_dir=raw_dir, out_dir=out_dir, cell_flips=cell_flips)))
         elif out_p.exists():
             strips.append((name, Image.open(out_p).convert("RGBA")))
         else:
             print(f"  [skip]   {name:10s} (missing {raw_p.name})")
 
     pets: Image.Image | None = None
-    if (RAW_PETS / "pets-1.png").exists() and (RAW_PETS / "pets-2.png").exists():
+    if args.outfit_set == "winter":
+        all_pets_path = OUT_PETS / "all-pets.png"
+        if all_pets_path.exists():
+            pets = Image.open(all_pets_path).convert("RGBA")
+        else:
+            print("  [skip]   pets       (missing processed all-pets.png)")
+    elif (RAW_PETS / "pets-1.png").exists() and (RAW_PETS / "pets-2.png").exists():
         pets = process_pets()
     else:
         print("  [skip]   pets       (missing pets-1.png and/or pets-2.png)")
 
     if strips:
-        build_qa_sheet(strips, pets)
+        build_qa_sheet(strips, pets, qa_name=qa_name)
 
 
 if __name__ == "__main__":

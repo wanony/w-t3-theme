@@ -4,7 +4,7 @@ A T3 Code theme pack with ten distinct, model-aware chibi mascots and their comp
 
 | Winter · dark | Winter · light |
 | --- | --- |
-| ![Winter dark with falling snow](docs/winter-dark.png) | ![Winter light with a typing fox](docs/winter-light.png) |
+| ![Winter dark with falling snow](docs/winter-dark.png) | ![Winter light with the typing Claude mascot](docs/winter-light.png) |
 
 All images are rendered with the included theme in a fictional T3-style preview. No real workspace, chats, or source reference images are included. The generated mascot and companion sheets live in `assets/raw/` so you can rebuild or customize them.
 
@@ -12,7 +12,7 @@ All images are rendered with the included theme in a fictional T3-style preview.
 
 | Northern Hemisphere | Theme | Effect |
 | --- | --- | --- |
-| Dec–Feb | [Winter](docs/winter-dark.png) | Slow downward snowfall and a snow-covered composer |
+| Dec–Feb | [Winter](docs/winter-dark.png) | Slow snowfall, a snow-covered composer and nine winter outfits (Mistral keeps its standard outfit) |
 | Mar–May | [Spring](docs/spring.png) | Falling blossom petals and a pink blossom ledge |
 | Jun–Aug | [Summer](docs/summer.png) | Still firefly glows and a warm grassy ledge |
 | Sep–Nov | [Autumn](docs/autumn.png) | Falling amber leaves and an amber ledge |
@@ -34,7 +34,7 @@ The theme itself is CSS and cannot read the date. To keep it current automatical
 
 ## Mascot mappings
 
-These are **appearance mappings**, not a list of first-class T3 providers. The theme looks at the composer model picker's label, so the same model can work through different harnesses if it exposes a recognized name. Unmatched labels use the Gemini/default fox. Each family has its own character, companion, frames and glow. The images below use the same generated sprites shipped in the public theme.
+These are **appearance mappings**, not a list of first-class T3 providers. The theme looks at the composer model picker's label, so the same model can work through different harnesses if it exposes a recognized name. Unmatched labels use the Gemini/default fox. Each family has its own character, companion, frames and glow. The images below use the standard generated sprites shipped for spring, summer and autumn. Winter adds alternate outfits for nine model families while keeping their companions.
 
 | Family | Example label (used in screenshot) | Preview |
 | --- | --- | --- |

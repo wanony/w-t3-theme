@@ -70,6 +70,15 @@ def main():
             cfg["dark"] = dict(cfg["dark"], particle_a="#f6db95", particle_b="#b6d5aa", particle_c="#ecd286")
             cfg["light"] = dict(cfg["light"], particle_a="#8d7131", particle_b="#518263", particle_c="#92773f")
         atlas=sprites.copy()
+        if season == "winter":
+            winter_raw = ROOT / "assets" / "raw" / "mascots-winter"
+            winter_processed = ROOT / "assets" / "processed" / "mascots-winter"
+            for mascot, row, _, _ in MASCOTS:
+                if not (winter_raw / f"{mascot}.png").exists():
+                    continue  # Keep the standard outfit when no winter sheet is supplied.
+                with Image.open(winter_processed / f"{mascot}.png") as strip:
+                    assert strip.size == (3840, 192)
+                    atlas.paste(strip.convert("RGBA"), (0, row * 192))
         for i,mode in enumerate(("dark","light")):
             ledge = summer_ledge(mode) if season=="summer" else autumn_ledge(mode) if season=="autumn" else make_ledge(cfg["season_dir"], mode)
             atlas.paste(ledge,(i*1920,2030))
